@@ -2,15 +2,16 @@ import User from "../models/user.model.js"
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 
+
 export const register = async (req, res) => {
     try {
-        const { name, email, password } = req.body
+        const { name, email, password, adminCode } = req.body;
 
         if (!name || !email || !password) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required"
-            })
+            });
         }
 
         const existingUser = await User.findOne({ email });
@@ -18,8 +19,21 @@ export const register = async (req, res) => {
         if (existingUser) {
             return res.status(400).json({
                 success: false,
-                message: "User already exist"
-            })
+                message: "User already exists"
+            });
+        }
+
+        let role = "user";
+
+        if (adminCode) {
+            if (adminCode !== process.env.ADMIN_REGISTER_CODE) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Invalid admin registration code"
+                });
+            }
+
+            role = "admin";
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -28,8 +42,8 @@ export const register = async (req, res) => {
             name,
             email,
             password: hashedPassword,
-            role: "user"
-        })
+            role
+        });
 
         const userData = user.toObject();
         delete userData.password;
@@ -37,15 +51,17 @@ export const register = async (req, res) => {
         return res.status(201).json({
             success: true,
             message: "User registered successfully",
-            user: userData,
+            user: userData
         });
+
     } catch (error) {
         return res.status(500).json({
             success: false,
             message: error.message
-        })
+        });
     }
-}
+};
+
 
 export const login = async (req, res) => {
     try {
@@ -58,7 +74,7 @@ export const login = async (req, res) => {
             })
         }
 
-        const user = await User.findOne({ email }).select("-password");
+        const user = await User.findOne({ email })
 
         if (!user) {
             return res.status(401).json({

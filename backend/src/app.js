@@ -1,8 +1,9 @@
 import express from "express"
 import cors from "cors"
 
-import authRoutes from "../src/routes/auth.routes.js"
-
+import authRoutes from "./routes/auth.routes.js"
+import eventRoutes from "./routes/event.routes.js"
+import bookingRoutes from "./routes/booking.routes.js"
 
 const app = express()
 
@@ -16,6 +17,8 @@ app.use(
 app.use(express.json())
 
 app.use("/api/auth", authRoutes)
+app.use("/api/event", eventRoutes)
+app.use("/api/booking", bookingRoutes)
 
 app.get("/", (req,res) => {
     res.status(200).json({
